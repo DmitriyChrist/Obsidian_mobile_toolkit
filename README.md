@@ -9,7 +9,8 @@
 
 
 ***
-Last update:
+Last update of this:
+
 
 11.12.2025 - dev
 impruve [relativeLine_css](custom%20CSS/text%20editor/relativeLine_css.md) - add background for active line
