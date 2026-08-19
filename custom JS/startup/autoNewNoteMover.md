@@ -1,5 +1,9 @@
 ## Description
 
+> Depricated: Срабатывание работает на любую созданную заметку.
+> Improved: [autoNewNoteMover_v2](../invoke/autoNewNoteMover_v2.md) - работает только на сочетание клавиш
+
+
 This script is an automatic note relocation module for Obsidian. It tracks changes in the active note and listens for new note creation. When a new note is created, it suggests moving the note into a subfolder of the source note's parent folder using a modal suggestion interface.
 
 This enhances workflow by streamlining note organization based on recent activity and context.
@@ -21,7 +25,7 @@ import { SuggestModal } from 'obsidian';
 export async function invoke(app) {
   const vault = app.vault;
   
-  // Active files history
+  // История активных файлов
   let currentActiveFile = null;
   let previousActiveFile = null;
   
@@ -37,7 +41,7 @@ export async function invoke(app) {
       const backlinkName = backlinkFile 
         ? backlinkFile.split('/').pop()?.replace('.md', '') || '' 
         : '';
-      this.setPlaceholder("Source: " + backlinkName + " → " + parentFolder);
+      this.setPlaceholder("Источник: " + backlinkName + " → " + parentFolder);
     }
 
     getSuggestions(query) {
@@ -45,11 +49,11 @@ export async function invoke(app) {
         folder.toLowerCase().includes(query.toLowerCase())
       );
       
-      return [...filtered, "[Leave in current folder]"];
+      return [...filtered, "[Оставить в текущей папке]"];
     }
 
     renderSuggestion(folder, el) {
-      if (folder === "[Leave in current folder]") {
+      if (folder === "[Оставить в текущей папке]") {
         el.createEl("div", { text: folder });
       } else {
         el.createEl("div", { text: "📁 " + folder });
@@ -57,7 +61,7 @@ export async function invoke(app) {
     }
 
     onChooseSuggestion(folder, evt) {
-      if (folder === "[Leave in current folder]") {
+      if (folder === "[Оставить в текущей папке]") {
         this.onCancel();
       } else {
         this.onChoose(folder);
@@ -65,26 +69,26 @@ export async function invoke(app) {
     }
   }
   
-  // Active file change handler
+  // Обработчик смены активного файла
   const activeLeafChangeHandler = () => {
     try {
       const activeFile = app.workspace.getActiveFile();
       
       if (activeFile?.path?.endsWith?.('.md')) {
-        // if file changed
+        // Если файл изменился
         if (currentActiveFile !== activeFile.path) {
-          previousActiveFile = currentActiveFile; // saving old
-          currentActiveFile = activeFile.path;     // saving new one
+          previousActiveFile = currentActiveFile; // Сохраняем старый
+          currentActiveFile = activeFile.path;     // Записываем новый
           
-          console.log('[AutoMove] File changed:', previousActiveFile, '→', currentActiveFile);
+          console.log('[AutoMove] Файл изменен:', previousActiveFile, '→', currentActiveFile);
         }
       }
     } catch (error) {
-      console.error('[AutoMove] Error in activeLeafChangeHandler:', error);
+      console.error('[AutoMove] Ошибка в activeLeafChangeHandler:', error);
     }
   };
   
-  // File creation handler
+  // Обработчик создания файла
   const handleCreate = async (file) => {
     try {
       console.log('[AutoMove] === FILE CREATED ===');
@@ -97,10 +101,10 @@ export async function invoke(app) {
         return;
       }
       
-      // A short delay for proper initialization
+      // Небольшая задержка для корректной инициализации
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      // Using the PREVIOUS active file (link source)
+      // Используем ПРЕДЫДУЩИЙ активный файл (источник ссылки)
       const sourceFile = previousActiveFile;
       
       if (!sourceFile) {
@@ -108,9 +112,9 @@ export async function invoke(app) {
         return;
       }
       
-      console.log('[AutoMove] using as source:', sourceFile);
+      console.log('[AutoMove] Используем как источник:', sourceFile);
       
-      // Extracting path to parent folder
+      // Извлекаем путь к родительской папке
       const backlinkPathParts = sourceFile.split('/');
       backlinkPathParts.pop();
       const parentFolderPath = backlinkPathParts.join('/');
@@ -121,7 +125,7 @@ export async function invoke(app) {
         return;
       }
       
-      // Getting folder object
+      // Получаем объект папки
       const parentFolderObj = vault.getAbstractFileByPath(parentFolderPath);
       console.log('[AutoMove] Parent folder object:', !!parentFolderObj);
       
@@ -130,7 +134,7 @@ export async function invoke(app) {
         return;
       }
       
-      // Getting subfolders (safely)
+      // Получаем подпапки (безопасно)
       const subFolders = parentFolderObj.children
         .filter(item => item?.children !== undefined)
         .map(folder => folder.name)
@@ -152,15 +156,15 @@ export async function invoke(app) {
           if (resolved) return;
           resolved = true;
           
-          console.log('[AutoMove] Subfolder selected:', chosenSubfolder);
+          console.log('[AutoMove] Выбрана подпапка:', chosenSubfolder);
           
           try {
             const fileName = file.name;
             const newPath = parentFolderPath + "/" + chosenSubfolder + "/" + fileName;
             
-            console.log('[AutoMove] Move to:', newPath);
+            console.log('[AutoMove] Перемещаем в:', newPath);
             
-            // Checking that the file doesn't exist
+            // Проверяем что файл не существует
             const existingFile = vault.getAbstractFileByPath(newPath);
             if (existingFile) {
               console.warn("[AutoMove] Файл уже существует:", newPath);
@@ -168,21 +172,21 @@ export async function invoke(app) {
               return;
             }
             
-            // Moving file
+            // Перемещаем файл
             await vault.rename(file, newPath);
-            console.log('[AutoMove] File moved successfully');
+            console.log('[AutoMove] Файл перемещен успешно');
             
-            // Opening the moved file
+            // Открываем перемещенный файл
             const newFile = vault.getAbstractFileByPath(newPath);
             if (newFile) {
               const leaf = app.workspace.getLeaf(false);
               await leaf.openFile(newFile);
-              console.log('[AutoMove] File opened');
+              console.log('[AutoMove] Файл открыт');
             }
             
             resolve();
           } catch (error) {
-            console.error("[AutoMove] Error during move:", error);
+            console.error("[AutoMove] Ошибка при перемещении:", error);
             resolve();
           }
         };
@@ -190,7 +194,7 @@ export async function invoke(app) {
         const handleCancel = () => {
           if (resolved) return;
           resolved = true;
-          console.log('[AutoMove] Canceling move');
+          console.log('[AutoMove] Отмена перемещения');
           resolve();
         };
         
@@ -206,41 +210,39 @@ export async function invoke(app) {
           
           modal.open();
         } catch (error) {
-          console.error('[AutoMove] Error opening modal:', error);
+          console.error('[AutoMove] Ошибка при открытии модала:', error);
           resolve();
         }
       });
     } catch (error) {
-      console.error('[AutoMove] critical error in handleCreate:', error);
+      console.error('[AutoMove] Критическая ошибка в handleCreate:', error);
     }
   };
   
-  // Subscribing to events
+  // Подписываемся на события
   app.workspace.on('active-leaf-change', activeLeafChangeHandler);
   vault.on('create', handleCreate);
   
-  console.log('✓ Automatic note relocation module activated');
-  console.log('  • Tracks creation of new notes');
-  console.log('  • Suggests moving to the source subfolder');
+  console.log('✓ Модуль автоматического перемещения заметок активирован');
+  console.log('  • Отслеживает создание новых заметок');
+  console.log('  • Предлагает переместить в подпапку источника');
   
   // Cleanup функция
   return function() {
-    console.log('[AutoMove] Stopping the module...');
+    console.log('[AutoMove] Остановка модуля...');
     
     try {
       app.workspace.off('active-leaf-change', activeLeafChangeHandler);
       vault.off('create', handleCreate);
       
-      // Clearing state
+      // Очищаем состояние
       currentActiveFile = null;
       previousActiveFile = null;
       
-      console.log('✓ Automatic note relocation module stopped');
+      console.log('✓ Модуль автоматического перемещения заметок остановлен');
     } catch (error) {
-      console.error('[AutoMove] Error on stop:', error);
+      console.error('[AutoMove] Ошибка при остановке:', error);
     }
   };
 }
 ```
-
-

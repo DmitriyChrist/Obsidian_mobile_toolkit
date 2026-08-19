@@ -2,6 +2,11 @@
 # Important
 Backing up your data is essential to prevent loss from errors, bugs, or other issues, especially when experimenting with scripts or plugins in Obsidian. Never forget it.
 
+### Мое на сохранение
+
+
+
+
 # Table of content
 
 - [intro](articles/intro.md)
@@ -19,8 +24,10 @@ Backing up your data is essential to prevent loss from errors, bugs, or other is
 - [Lorem ipsum text Generator](invoke/loremGenerator.md)
 - [copy Path As Markdown-link](startup/copyPathAsMarkdown.md)
 - [mover Note into subfolder of root](invoke/moveNote_v01.md)
-	- [autoNewNoteMover](startup/autoNewNoteMover.md)
-- [folder Files Modal manager](startup/folderFilesModal.md)
+	- [autoNewNoteMover](startup/autoNewNoteMover.md) - deprecated
+		- [autoNewNoteMover_v2](invoke/autoNewNoteMover_v2.md)
+- [folder Files Modal manager](startup/folderFilesModal.md) - deprecated
+	- 
 - [Relative Line Number](articles/RelativeLine.md) 
 
 ## in work
